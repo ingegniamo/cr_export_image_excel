@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cr_res_config_settings_inherit_view_form_export_image_in_excel" model="ir.ui.view">
+        <field name="name">cr.res.config.settings.view.form.export.image.in.excel</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="0"/>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='user_default_rights']/setting[@id='allow_import']" position="after">
+                <setting string="Allow users to export image data in XLS/XLSX files">
+                    <field name="allow_user_to_export_image"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>
