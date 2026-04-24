@@ -22,19 +22,24 @@ class ExcelExport(ExcelExport):
                         row_pixels = xlsx_writer.worksheet.default_row_pixels
                         total_image_height = row_pixels * 4
 
-                        im = Image.open(io.BytesIO(base64.b64decode(cell_value)))
-                        image_width = im.width
-                        image_height = im.height
-                        new_size = (300, 300)
-                        im.resize(new_size)
+                        try:
+                            im = Image.open(io.BytesIO(base64.b64decode(cell_value)))
+                            image_width = im.width
+                            image_height = im.height
 
-                        x_scale = total_image_height / image_width
-                        y_scale = total_image_height / image_height
+                            png_buffer = io.BytesIO()
+                            im.convert('RGBA' if im.mode in ('RGBA', 'LA', 'P') else 'RGB').save(png_buffer, format='PNG')
+                            png_buffer.seek(0)
 
-                        xlsx_writer.worksheet.insert_image(row_index + 1, cell_index, 'myimage.png',
-                                                           {'image_data': io.BytesIO(base64.b64decode(cell_value)),
-                                                            'x_scale': x_scale,
-                                                            'y_scale': y_scale})
+                            x_scale = total_image_height / image_width
+                            y_scale = total_image_height / image_height
+
+                            xlsx_writer.worksheet.insert_image(row_index + 1, cell_index, 'myimage.png',
+                                                               {'image_data': png_buffer,
+                                                                'x_scale': x_scale,
+                                                                'y_scale': y_scale})
+                        except Exception:
+                            xlsx_writer.write_cell(row_index + 1, cell_index, '')
                     else:
                         xlsx_writer.write_cell(row_index + 1, cell_index, cell_value)
 
